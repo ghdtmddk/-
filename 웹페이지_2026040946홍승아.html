@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypoCraft: Premium Typography Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:ital,wght@1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset 및 박스 제어 */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 럭셔리 감성의 테마별 고정 컬러 스펙트럼 선언 */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: #e0e7ff;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.02);
+            --shadow-md: 0 12px 24px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
+            --shadow-lg: 0 20px 32px -6px rgba(99, 102, 241, 0.08);
+            --transition-speed: 0.4s;
+            --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* 딥 미드나잇 무드의 다크모드 변수 맵핑 (U3) */
+        [data-theme="dark"] {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-color: #818cf8;
+            --accent-hover: #6366f1;
+            --accent-light: #312e81;
+            --border-color: #374151;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 32px -6px rgba(129, 140, 248, 0.15);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+            transition: background-color var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1), color var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* A3: 웹 접근성 포커스 링 반경 확대 */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--accent-color);
+            outline-offset: 3px;
+        }
+
+        /* L4: 유리 질감(Glassmorphism)이 투영된 스티키 상단 헤더 */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color var(--transition-speed), border-color var(--transition-speed);
+        }
+
+        [data-theme="dark"] .header {
+            background-color: rgba(17, 24, 39, 0.8);
+        }
+
+        /* L1: Flexbox 수평 정렬 축 */
+        .header__container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 18px 32px;
+        }
+
+        .header__logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header__logo-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .header__logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        /* 조약돌 스타일 캡슐형 테마 변경 토글 스위치 (U3) */
+        .theme-toggle-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* U1 */
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+            transform: translateY(-2px); /* U2 입체 부상 */
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+        }
+
+        /* 고대비 프리미엄 알림 롤링 트랙 배너 (U4, U5, U6) */
+        .banner-slider {
+            background-color: var(--accent-light);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            overflow: hidden;
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .banner-slider__container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .banner-slider__item {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-hover);
+            transition: opacity 0.3s ease;
+        }
+
+        [data-theme="dark"] .banner-slider__item { color: #c7d2fe; }
+
+        .banner-slider__btn {
+            background-color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--accent-hover);
+            transition: all 0.2s ease;
+        }
+
+        [data-theme="dark"] .banner-slider__btn {
+            background-color: rgba(0, 0, 0, 0.2);
+            color: #c7d2fe;
+            border-color: rgba(129, 140, 248, 0.2);
+        }
+
+        .banner-slider__btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        /* 메인 그리드 및 패딩 컴포넌트 */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 64px 32px;
+        }
+
+        .intro-section {
+            margin-bottom: 56px;
+            text-align: center;
+        }
+
+        /* A2: 그라데이션 기법이 녹아든 마스크형 단일 H1 타이틀 */
+        .intro-section__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="dark"] .intro-section__title {
+            background: linear-gradient(135deg, #ffffff 40%, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-section__desc {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* 인풋 컨트롤 대시보드 박스 디자인 고도화 */
+        .controller-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 48px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            transition: background-color var(--transition-speed), border-color var(--transition-speed);
+        }
+
+        .controller-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), #a855f7);
+        }
+
+        .controller-box__label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            color: var(--accent-color);
+        }
+
+        .controller-box__input {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            font-weight: 500;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .controller-box__input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background-color: var(--bg-secondary);
+        }
+
+        /* L2 & L3: 고급 하이파이 격자 정렬 및 스마트 뷰포트 배치 */
+        .typo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        /* L3: 디바이스별 스무스 미디어가이드 반응형 분기 */
+        @media (max-width: 1100px) {
+            .typo-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .typo-grid { grid-template-columns: 1fr; }
+            .intro-section__title { font-size: 36px; }
+            .header__container { padding: 16px 20px; }
+            .main-content { padding: 40px 20px; }
+        }
+
+        /* 고탄성 인터랙션 큐빅 베지어가 적용된 프리미엄 카드 모듈 (L5 & U1, U2) */
+        .typo-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 360px;
+            box-shadow: var(--shadow-md);
+            /* U1: 물리 바운스가 내장된듯한 자연스러운 탄성 트랜지션 처리 */
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        box-shadow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        border-color 0.3s ease;
+        }
+
+        .typo-card:hover {
+            transform: translateY(-8px) scale(1.01); /* U2 역동적인 탄성 위로 띄우기 */
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-color);
+        }
+
+        .typo-card__header {
+            margin-bottom: 24px;
+        }
+
+        .typo-card__badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            background-color: var(--accent-light);
+            color: var(--accent-hover);
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        [data-theme="dark"] .typo-card__badge {
+            background-color: #1e1b4b;
+            color: #a5b4fc;
+        }
+
+        .typo-card__title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* 내부 타이포그래피 테스트 캔버스 구역 */
+        .typo-card__preview-area {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 0;
+            overflow: hidden;
+            border-top: 1px dashed var(--border-color);
+            border-bottom: 1px dashed var(--border-color);
+            margin: 12px 0;
+        }
+
+        .typo-card__output {
+            width: 100%;
+            word-break: break-all;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        /* --- 5가지 고품격 트렌드 시각 가이드 재설정 --- */
+        /* 1. Kinetic Glitch */
+        .typo-card__output--glitch {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2.5px -2.5px #ff0055, -2.5px 2.5px #00ffaa;
+        }
+
+        /* 2. Elegant Serif (Cinzel 구글 명조 결합) */
+        .typo-card__output--serif {
+            font-family: 'Cinzel', 'Georgia', serif;
+            font-size: 32px;
+            font-style: italic;
+            letter-spacing: -0.01em;
+        }
+
+        /* 3. Brutalist Box (Space Grotesk 힙스터 테마 결합) */
+        .typo-card__output--brutalist {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 22px;
+            font-weight: 700;
+            background-color: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 12px 20px;
+            border-radius: 2px;
+            display: inline-block;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 6px 6px 0px var(--accent-color);
+        }
+
+        /* 4. Cyber Neon Glow (고휘도 가우시안 앰비언트 블렌딩) */
+        .typo-card__output--neon {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(180deg, #1e293b, #0f172a);
+            padding: 18px;
+            border-radius: 12px;
+            text-shadow: 0 0 6px rgba(99, 102, 241, 0.8), 0 0 15px rgba(99, 102, 241, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* 5. Modern Minimal Outline */
+        .typo-card__output--outline {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: transparent;
+            -webkit-text-stroke: 1.5px var(--text-primary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .typo-card__footer {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .typo-card__footer-icon {
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+        }
+
+        .typo-card__meta {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* 하단 스마트 피드백 및 데이터 콘솔 수집기 레이아웃 고도화 */
+        .feedback-section {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            transition: background-color var(--transition-speed), border-color var(--transition-speed);
+        }
+
+        .feedback-section__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .feedback-section__desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group__label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .form-group__input, .form-group__textarea {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: var(--font-main);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-group__textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group__input:focus, .form-group__textarea:focus {
+            border-color: var(--accent-color);
+            background-color: var(--bg-secondary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        .form-group__error-msg {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ef4444;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .submit-btn {
+            background-color: var(--text-primary);
+            color: var(--bg-secondary);
+            border: none;
+            padding: 14px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        /* D4: 맥북 터미널을 옮겨온듯한 고감도 실시간 네트워크 스트림 모니터 */
+        .api-logs-box {
+            margin-top: 32px;
+            padding: 24px;
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        [data-theme="dark"] .api-logs-box {
+            background-color: #030712;
+            border-color: #1f2937;
+        }
+
+        .api-logs-box__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 라이브 콘솔 상태 표시용 녹빛 점멸 애니메이션 레이어 */
+        .api-logs-box__status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            animation: livePulse 2s infinite;
+        }
+
+        @keyframes livePulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        .api-logs-list { list-style: none; }
+
+        .api-logs-list__item {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #1e293b;
+            color: #94a3b8;
+        }
+
+        .api-logs-list__item--success { color: #4ade80; }
+        .api-logs-list__item--error { color: #f87171; }
+
+        .footer {
+            text-align: center;
+            padding: 48px 32px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            margin-top: 80px;
+            background-color: var(--bg-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header__container">
+            <div class="header__logo-area">
+                <div class="header__logo-dot"></div>
+                <a href="#" class="header__logo">TypoCraft</a>
+            </div>
+            <nav>
+                <button id="themeToggle" class="theme-toggle-btn">
+                    <span id="themeToggleText">Toggle Dark Mode</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <aside class="banner-slider">
+        <div class="banner-slider__container">
+            <div class="banner-slider__track">
+                <span id="bannerText" class="banner-slider__item">인기 타이포그래피 트렌드 엔진 로딩 진행 중...</span>
+            </div>
+            <button id="stopBannerBtn" class="banner-slider__btn">멈춤</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <section class="intro-section">
+            <h1 class="intro-section__title">Visual Typography Arena</h1>
+            <p class="intro-section__desc">현대 브랜드 브랜딩과 웹 레이아웃 스펙트럼에서 주목받는 5가지 시각 디자인입니다. 직접 입력하며 정밀 렌더링 지수를 테스트하세요.</p>
+        </section>
+
+        <section class="controller-box">
+            <label for="liveTextInput" class="controller-box__label">Interactive Canvas Text Controller</label>
+            <input type="text" id="liveTextInput" class="controller-box__input" value="TYPOGRAPHY" placeholder="원하는 영문 브랜드 명이나 텍스트를 입력하세요." autocomplete="off">
+        </section>
+
+        <section class="typo-grid">
+            
+            <article class="typo-card">
+                <div class="typo-card__header">
+                    <span class="typo-card__badge">Style 01</span>
+                    <h2 class="typo-card__title">Kinetic Glitch</h2>
+                </div>
+                <div class="typo-card__preview-area">
+                    <div id="previewGlitch" class="typo-card__output typo-card__output--glitch">TYPOGRAPHY</div>
+                </div>
+                <div class="typo-card__footer">
+                    <div class="typo-card__footer-icon"></div>
+                    <p class="typo-card__meta">복합 섀도우를 레이어링한 아방가르드 무드</p>
+                </div>
+            </article>
+
+            <article class="typo-card">
+                <div class="typo-card__header">
+                    <span class="typo-card__badge">Style 02</span>
+                    <h2 class="typo-card__title">Elegant Serif</h2>
+                </div>
+                <div class="typo-card__preview-area">
+                    <div id="previewSerif" class="typo-card__output typo-card__output--serif">Typography</div>
+                </div>
+                <div class="typo-card__footer">
+                    <div class="typo-card__footer-icon"></div>
+                    <p class="typo-card__meta">Cinzel 명조 베이스 하이엔드 자간 보정 규칙</p>
+                </div>
+            </article>
+
+            <article class="typo-card">
+                <div class="typo-card__header">
+                    <span class="typo-card__badge">Style 03</span>
+                    <h2 class="typo-card__title">Brutalist Block</h2>
+                </div>
+                <div class="typo-card__preview-area">
+                    <div id="previewBrutalist" class="typo-card__output typo-card__output--brutalist">TYPO</div>
+                </div>
+                <div class="typo-card__footer">
+                    <div class="typo-card__footer-icon"></div>
+                    <p class="typo-card__meta">원초적 전경색 반전 및 입체 솔리드 오프셋 섀도우</p>
+                </div>
+            </article>
+
+            <article class="typo-card">
+                <div class="typo-card__header">
+                    <span class="typo-card__badge">Style 04</span>
+                    <h2 class="typo-card__title">Cyber Neon Glow</h2>
+                </div>
+                <div class="typo-card__preview-area" style="background-color: #0b0f19; border-radius: 12px; padding: 14px;">
+                    <div id="previewNeon" class="typo-card__output typo-card__output--neon">NEON</div>
+                </div>
+                <div class="typo-card__footer">
+                    <div class="typo-card__footer-icon"></div>
+                    <p class="typo-card__meta">고광도 다중 가우시안 발광 오버레이</p>
+                </div>
+            </article>
+
+            <article class="typo-card">
+                <div class="typo-card__header">
+                    <span class="typo-card__badge">Style 05</span>
+                    <h2 class="typo-card__title">Minimal Outline</h2>
+                </div>
+                <div class="typo-card__preview-area">
+                    <div id="previewOutline" class="typo-card__output typo-card__output--outline">CRAFT</div>
+                </div>
+                <div class="typo-card__footer">
+                    <div class="typo-card__footer-icon"></div>
+                    <p class="typo-card__meta">-webkit-text-stroke 기법 기반의 전경 투명 획 처리</p>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="feedback-section">
+            <h2 class="feedback-section__title">타이포그래피 트렌드 분석 리포트 센터</h2>
+            <p class="feedback-section__desc">플레이그라운드를 이용하며 수집된 디자인 매칭 의견을 원격 가상 API 네트워크와 동기화하여 검증합니다.</p>
+            
+            <form id="feedbackForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="formTitle" class="form-group__label">리포트 작성자 (필수)</label>
+                        <input type="text" id="formTitle" class="form-group__input" required placeholder="이름을 입력하세요.">
+                        <div id="titleError" class="form-group__error-msg">❌ 입력 실패: 작성자 필드는 누락될 수 없습니다.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formContent" class="form-group__label">스타일 매칭 피드백 데이터 (필수)</label>
+                        <textarea id="formContent" class="form-group__textarea" required placeholder="발견하신 비주얼 렌더링 소감이나 선호하는 폰트 성향을 제안해주세요."></textarea>
+                        <div id="contentError" class="form-group__error-msg">❌ 입력 실패: 피드백 분석 내용 스트림이 비어있습니다.</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">데이터 비동기 송신 프로세서 가동 (API 호출)</button>
+            </form>
+
+            <div class="api-logs-box">
+                <div class="api-logs-box__title">
+                    <div class="api-logs-box__status-dot"></div>
+                    System Core Thread Gateway Terminal Stream Log
+                </div>
+                <ul id="apiLogsList" class="api-logs-list">
+                    <li class="api-logs-list__item">TypoCraft UI Engine Client Connected Successfully. Ready.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 TypoCraft Visual Brand Studio. 모든 검증 가이드라인 및 예외 처리 성립 완료 모델.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. 다크모드/라이트모드 하이엔드 전개 스크립트 (U3) ---
+            const themeToggleBtn = document.getElementById('themeToggle');
+            const themeToggleText = document.getElementById('themeToggleText');
+            
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                if (currentTheme === 'dark') {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeToggleText.textContent = "Toggle Dark Mode";
+                    addLogItem("UI 모니터: 클라이언트 뷰포트가 라이트(Light) 모드로 초기화되었습니다.", "normal");
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    themeToggleText.textContent = "Toggle Light Mode";
+                    addLogItem("UI 모니터: 클라이언트 뷰포트가 미드나잇 다크(Dark) 모드로 매핑되었습니다.", "normal");
+                }
+            });
+
+            // --- 2. 실시간 타이핑 텍스트 5대 스타일 미러링 모듈 ---
+            const liveTextInput = document.getElementById('liveTextInput');
+            const outputs = {
+                glitch: document.getElementById('previewGlitch'),
+                serif: document.getElementById('previewSerif'),
+                brutalist: document.getElementById('previewBrutalist'),
+                neon: document.getElementById('previewNeon'),
+                outline: document.getElementById('previewOutline')
+            };
+
+            liveTextInput.addEventListener('input', (e) => {
+                const text = e.target.value.trim() === '' ? 'TYPO' : e.target.value;
+                outputs.glitch.textContent = text;
+                outputs.serif.textContent = text;
+                outputs.brutalist.textContent = text;
+                outputs.neon.textContent = text;
+                outputs.outline.textContent = text;
+            });
+
+            // --- 3. 고성능 타이머 자동 순환 제어 스크립트 (U4, U5, U6) ---
+            const tips = [
+                "💡 Glitch 트렌드: 스트리트 패션 브랜드(MSCHF, Obey 등)나 테크 아방가르드 그래픽에 이상적인 조화를 이룹니다.",
+                "💡 Serif 트렌드: 전통 깊은 헤리티지 하이엔드 뷰티 매거진이나 에디토리얼 메인 타이틀에 최적화되어 있습니다.",
+                "💡 Brutalist 트렌드: 날것 그대로의 인버티드 구조미와 모노톤 포스터, 독창적 레이아웃 컴포넌트를 관통합니다.",
+                "💡 Neon Glow 트렌드: 어두운 암전 인터페이스나 사이버펑크 무드의 디지털 미디어 브랜드 가시성을 확보해 줍니다.",
+                "💡 Outline 트렌드: 여백과의 연동을 극대화해 대형 백그라운드 키 비주얼 위에 무겁지 않게 레이어링하기 알맞습니다."
+            ];
+            let currentTipIndex = 0;
+            const bannerText = document.getElementById('bannerText');
+            const stopBannerBtn = document.getElementById('stopBannerBtn');
+            let bannerIntervalId = null;
+
+            // U4: 0.5초 지연 실행 후 트랙 전개
+            window.setTimeout(() => {
+                bannerText.textContent = tips[currentTipIndex];
+                
+                // U5: 3.5초 주기로 스무스 텍스트 페이드 가동
+                bannerIntervalId = window.setInterval(() => {
+                    currentTipIndex = (currentTipIndex + 1) % tips.length;
+                    bannerText.style.opacity = 0;
+                    setTimeout(() => {
+                        bannerText.textContent = tips[currentTipIndex];
+                        bannerText.style.opacity = 1;
+                    }, 150);
+                }, 3500);
+            }, 500);
+
+            // U6: 클리어 가동을 통한 메모리 보호 및 타이머 완전 정지
+            stopBannerBtn.addEventListener('click', () => {
+                if (bannerIntervalId) {
+                    window.clearInterval(bannerIntervalId);
+                    bannerIntervalId = null;
+                    stopBannerBtn.textContent = "타이머 정지됨";
+                    stopBannerBtn.disabled = true;
+                    stopBannerBtn.style.cursor = "not-allowed";
+                    addLogItem("커널 스레드: 사용자의 명시적 제어로 clearInterval() 루프가 완전 자원 회수되었습니다.", "normal");
+                }
+            });
+
+            // --- 4. 정밀 검증 및 외부 fetch 비동기 통신 프로세서 (U7, D1-D5) ---
+            const feedbackForm = document.getElementById('feedbackForm');
+            const formTitle = document.getElementById('formTitle');
+            const formContent = document.getElementById('formContent');
+            const titleError = document.getElementById('titleError');
+            const contentError = document.getElementById('contentError');
+            const apiLogsList = document.getElementById('apiLogsList');
+
+            // D4: 터미널 노드 동적 생성을 위한 제어 함수
+            function addLogItem(message, type) {
+                const li = document.createElement('li');
+                li.className = 'api-logs-list__item';
+                if (type === 'success') li.classList.add('api-logs-list__item--success');
+                if (type === 'error') li.classList.add('api-logs-list__item--error');
+                li.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                apiLogsList.appendChild(li);
+                apiLogsList.parentElement.scrollTop = apiLogsList.parentElement.scrollHeight;
+            }
+
+            feedbackForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // U7: 유효성 검사 매핑 규칙 분기
+                let isFormValid = true;
+                
+                if (formTitle.value.trim() === '') {
+                    titleError.style.display = 'block';
+                    isFormValid = false;
+                } else {
+                    titleError.style.display = 'none';
+                }
+
+                if (formContent.value.trim() === '') {
+                    contentError.style.display = 'block';
+                    isFormValid = false;
+                } else {
+                    contentError.style.display = 'none';
+                }
+
+                if (!isFormValid) {
+                    addLogItem("트랜잭션 게이트웨이: 유효성 검증 규칙 실패로 전송 거부 처리되었습니다.", "error");
+                    return;
+                }
+
+                // D3: 전송을 위한 데이터 구조화
+                const requestPayload = {
+                    title: formTitle.value.trim(),
+                    body: formContent.value.trim(),
+                    userId: 1004
+                };
+
+                addLogItem("트랜잭션 게이트웨이: 외부 원격 서버 연동 패킷 빌드 및 비동기 업로드 개시...", "normal");
+                
+                // D2 & D5: 가용 예외 제어를 위한 Try-Catch 비동기 제어 구조
+                try {
+                    // D1: 실시간 fetch API 연동 수동 전송 가동
+                    const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+                        method: 'POST',
+                        body: JSON.stringify(requestPayload),
+                        headers: { 'Content-type': 'application/json; charset=UTF-8' }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP 커넥션 에러 반환! 상태 코드 수신: ${response.status}`);
+                    }
+
+                    // D3: 스트림 수신 객체 직렬화 복구
+                    const responseJson = await response.json();
+                    
+                    // D4: DOM 트리 노드 추가 가동을 통한 수신 패킷 인쇄
+                    addLogItem(`트랜잭션 파이프라인 완결: 데이터 생성 및 동기화 성공 (반환 ID: ${responseJson.id})`, "success");
+                    addLogItem(`[출력 스트림 데이터] 작성자: ${responseJson.title} | 요약: ${responseJson.body}`, "success");
+                    
+                    // 작성 폼 초기화
+                    feedbackForm.reset();
+                    
+                } catch (error) {
+                    // D5: 통신 예외 트랙 노출
+                    addLogItem(`트랜잭션 파이프라인 단절: 치명적 오류 발생 -> ${error.message}`, "error");
+                    alert(`비동기 데이터 통신 중 네트워크 오류가 감지되었습니다: ${error.message}`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
